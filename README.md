@@ -1,4 +1,4 @@
-# pep8.org (prototype)
+# pep8.org
 
 A modern, readable rendering of [PEP 8](https://peps.python.org/pep-0008/),
 built from the official source in [python/peps](https://github.com/python/peps).
