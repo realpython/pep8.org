@@ -337,6 +337,29 @@ def load_notes() -> dict:
     return notes
 
 
+SITE_URL = "https://pep8.org/"
+
+
+def structured_data(meta: dict, sync: dict) -> dict:
+    """schema.org TechArticle describing the page, for search engines."""
+    authors = [re.sub(r"\s*<[^>]*>", "", a).strip() for a in meta["Author"].split(",")]
+    data = {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "PEP 8: Style Guide for Python Code",
+        "url": SITE_URL,
+        "image": SITE_URL + "og.png",
+        "inLanguage": "en",
+        "author": [{"@type": "Person", "name": a} for a in authors],
+        "publisher": {"@type": "Organization", "name": "Real Python", "url": "https://realpython.com/"},
+        "isBasedOn": "https://peps.python.org/pep-0008/",
+        "about": {"@type": "ComputerLanguage", "name": "Python"},
+    }
+    if sync.get("upstream_modified"):
+        data["dateModified"] = sync["upstream_modified"]
+    return data
+
+
 def main() -> None:
     meta, body = split_header(UPSTREAM.read_text())
     sync = json.loads(SYNC_INFO.read_text()) if SYNC_INFO.exists() else {}
@@ -351,6 +374,7 @@ def main() -> None:
         toc=toc,
         sync=sync,
         built=dt.date.today().isoformat(),
+        ld_json=json.dumps(structured_data(meta, sync)).replace("</", "<\\/"),
         pygments_light=HtmlFormatter(style=LightStyle).get_style_defs(".light .code"),
         pygments_dark=HtmlFormatter(style=DarkStyle).get_style_defs(".dark .code"),
     )
@@ -359,6 +383,13 @@ def main() -> None:
         shutil.rmtree(DIST)
     shutil.copytree(ROOT / "static", DIST)
     (DIST / "index.html").write_text(page)
+    lastmod = sync.get("upstream_modified") or dt.date.today().isoformat()
+    (DIST / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"  <url><loc>{SITE_URL}</loc><lastmod>{lastmod}</lastmod></url>\n"
+        "</urlset>\n"
+    )
     print(f"Built dist/index.html: {len(toc)} sections, {page.count('class=\"pair ')} example pairs")
 
 
