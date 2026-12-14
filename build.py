@@ -286,14 +286,29 @@ def enhance(html: str, lint_codes: dict, notes: dict) -> tuple[str, list]:
 
         codes = lint_codes.get(sid)
         if codes:
-            row = soup.new_tag("div", attrs={"class": "lint"})
+            # A disclosure, not hover tooltips, so the rule descriptions
+            # are reachable by keyboard and touch too.
+            row = soup.new_tag("details", attrs={"class": "lint"})
+            summary = soup.new_tag("summary")
             lab = soup.new_tag("span", attrs={"class": "lint-label"})
             lab.string = "Linter rules"
-            row.append(lab)
+            summary.append(lab)
             for c in codes:
-                tag = soup.new_tag("code", attrs={"class": "lint-code", "title": c["desc"]})
+                tag = soup.new_tag("code", attrs={"class": "lint-code"})
                 tag.string = c["code"]
-                row.append(tag)
+                summary.append(tag)
+            row.append(summary)
+            rules = soup.new_tag("dl", attrs={"class": "lint-list"})
+            for c in codes:
+                dt_ = soup.new_tag("dt")
+                code = soup.new_tag("code")
+                code.string = c["code"]
+                dt_.append(code)
+                dd = soup.new_tag("dd")
+                dd.string = c["desc"]
+                rules.append(dt_)
+                rules.append(dd)
+            row.append(rules)
             heading.insert_after(row)
 
         note = notes.get(sid)
@@ -301,6 +316,9 @@ def enhance(html: str, lint_codes: dict, notes: dict) -> tuple[str, list]:
             aside = soup.new_tag("aside", attrs={"class": "note"})
             h = soup.new_tag("div", attrs={"class": "note-title"})
             h.string = note["title"]
+            src = soup.new_tag("span", attrs={"class": "note-source"})
+            src.string = "Added by Real Python, not part of PEP 8"
+            h.append(src)
             aside.append(h)
             aside.append(BeautifulSoup(note["html"], "html.parser"))
             # Place the note at the end of the section's own text, before subsections.
@@ -360,6 +378,11 @@ def structured_data(meta: dict, sync: dict) -> dict:
     return data
 
 
+def join_names(names: list[str]) -> str:
+    """["A", "B", "C"] -> "A, B and C"."""
+    return names[0] if len(names) < 2 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
 def main() -> None:
     meta, body = split_header(UPSTREAM.read_text())
     sync = json.loads(SYNC_INFO.read_text()) if SYNC_INFO.exists() else {}
@@ -369,7 +392,7 @@ def main() -> None:
     env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=True)
     page = env.get_template("index.html").render(
         meta=meta,
-        authors=', '.join(re.sub(r'\s*<[^>]*>', '', a).strip() for a in meta['Author'].split(',')),
+        authors=join_names([re.sub(r'\s*<[^>]*>', '', a).strip() for a in meta['Author'].split(',')]),
         content=content,
         toc=toc,
         sync=sync,
