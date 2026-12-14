@@ -198,6 +198,9 @@ footer { max-width: var(--wide); margin: 4rem auto 0; padding-top: 1.5rem; borde
 }
 @media (max-width: 900px) { figure.example pre { font-size: 12.5px; } main { padding-inline: 1.5rem; } }
 @media (max-width: 640px) {
+  /* Long identifiers and URLs must wrap instead of widening the page. */
+  .doc :not(pre) > code, .doc tt, .doc span.literal { white-space: normal; overflow-wrap: anywhere; }
+  .doc a { overflow-wrap: anywhere; }
   .search { flex: 1; min-width: 0; } .search input { width: 100%; } .spacer { display: none; } .topbar { gap: .6rem; padding: 0 .75rem; }
   .search kbd, .brand .by { display: none; }
   main { padding: 1.5rem 1.1rem 4rem; }
