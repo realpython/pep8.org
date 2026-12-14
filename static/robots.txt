@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pep8.org/sitemap.xml
