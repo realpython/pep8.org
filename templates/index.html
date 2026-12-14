@@ -72,7 +72,9 @@ a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset:
   background: var(--bg-soft); color: var(--text); font: inherit; font-size: .9rem; }
 .search svg { position: absolute; left: .6rem; top: 50%; transform: translateY(-50%); color: var(--muted); }
 .search kbd { position: absolute; right: .5rem; top: 50%; transform: translateY(-50%); font: .75rem var(--mono);
-  color: var(--muted); border: 1px solid var(--line); border-radius: .3rem; padding: 0 .35rem; }
+  color: var(--muted); border: 1px solid var(--line); border-radius: .3rem; padding: 0 .35rem; pointer-events: none; }
+/* The "/" hint would cover the field's clear button, so hide it while typing. */
+.search input:focus ~ kbd, .search input:not(:placeholder-shown) ~ kbd { display: none; }
 
 .iconbtn { display: inline-grid; place-items: center; border: 1px solid var(--line); background: var(--bg-soft); color: var(--text); border-radius: .5rem;
   height: 2.1rem; min-width: 2.1rem; cursor: pointer; font-size: 1rem; }
@@ -301,6 +303,7 @@ footer { max-width: var(--wide); margin: 4rem auto 0; padding-top: 1.5rem; borde
 
   // Filter the table of contents.
   var q = document.getElementById("q"), links = document.querySelectorAll("nav.toc a");
+  q.addEventListener("search", function () { q.dispatchEvent(new Event("input")); });
   q.addEventListener("input", function () {
     var v = q.value.trim().toLowerCase();
     links.forEach(function (a) { a.classList.toggle("hidden", v && a.textContent.toLowerCase().indexOf(v) < 0); });
