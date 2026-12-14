@@ -24,11 +24,16 @@ beside it:
 
 ## Deploy
 
-Cloudflare Pages, static output in `dist/`. See
-`.github/workflows/sync-and-deploy.yml`, which needs `CLOUDFLARE_API_TOKEN`
-and `CLOUDFLARE_ACCOUNT_ID` secrets. (Cloudflare Pages' own Git integration
-also works: build command `pip install -r requirements.txt && python build.py`,
-output directory `dist`.)
+Cloudflare Pages' Git integration builds every push to `main` (project
+`pep8-org`):
+
+- Build command: `pip install -r requirements.txt && python build.py && python tests/check_fidelity.py`
+- Build output directory: `dist`
+- Environment variable: `PYTHON_VERSION=3.13`
+
+The daily `.github/workflows/sync.yml` job pulls the latest PEP 8
+from python/peps and commits it when it changed, which triggers a new
+Cloudflare build. It also runs the build and fidelity check as a guard.
 
 ## License
 
