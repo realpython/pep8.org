@@ -1,4 +1,4 @@
-name: Sync PEP 8 and deploy
+name: Sync PEP 8 and check build
 
 on:
   schedule:
@@ -45,9 +45,3 @@ jobs:
       - run: python build.py
       - run: python tests/check_fidelity.py
 
-      - name: Deploy to Cloudflare Pages
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=pep8
