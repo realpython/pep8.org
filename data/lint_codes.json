@@ -1,0 +1,84 @@
+{
+  "indentation": [
+    {"code": "E111", "desc": "Indentation is not a multiple of 4"},
+    {"code": "E128", "desc": "Continuation line under-indented for visual indent"}
+  ],
+  "tabs-or-spaces": [
+    {"code": "W191", "desc": "Indentation contains tabs"},
+    {"code": "E101", "desc": "Indentation contains mixed spaces and tabs"}
+  ],
+  "maximum-line-length": [
+    {"code": "E501", "desc": "Line too long"},
+    {"code": "W505", "desc": "Doc line too long"}
+  ],
+  "should-a-line-break-before-or-after-a-binary-operator": [
+    {"code": "W503", "desc": "Line break before binary operator"},
+    {"code": "W504", "desc": "Line break after binary operator"}
+  ],
+  "blank-lines": [
+    {"code": "E301", "desc": "Expected 1 blank line"},
+    {"code": "E302", "desc": "Expected 2 blank lines"},
+    {"code": "E303", "desc": "Too many blank lines"},
+    {"code": "E305", "desc": "Expected 2 blank lines after function or class"}
+  ],
+  "imports": [
+    {"code": "E401", "desc": "Multiple imports on one line"},
+    {"code": "E402", "desc": "Module level import not at top of file"},
+    {"code": "I001", "desc": "Import block is unsorted or unformatted (Ruff isort)"},
+    {"code": "F403", "desc": "from module import * used"}
+  ],
+  "pet-peeves": [
+    {"code": "E201", "desc": "Whitespace after '('"},
+    {"code": "E202", "desc": "Whitespace before ')'"},
+    {"code": "E203", "desc": "Whitespace before ':'"},
+    {"code": "E211", "desc": "Whitespace before '('"},
+    {"code": "E221", "desc": "Multiple spaces before operator"}
+  ],
+  "other-recommendations": [
+    {"code": "E225", "desc": "Missing whitespace around operator"},
+    {"code": "E251", "desc": "Unexpected spaces around keyword / parameter equals"},
+    {"code": "E701", "desc": "Multiple statements on one line (colon)"},
+    {"code": "E702", "desc": "Multiple statements on one line (semicolon)"}
+  ],
+  "when-to-use-trailing-commas": [
+    {"code": "COM812", "desc": "Trailing comma missing (Ruff flake8-commas)"}
+  ],
+  "block-comments": [
+    {"code": "E265", "desc": "Block comment should start with '# '"}
+  ],
+  "inline-comments": [
+    {"code": "E261", "desc": "At least two spaces before inline comment"},
+    {"code": "E262", "desc": "Inline comment should start with '# '"}
+  ],
+  "names-to-avoid": [
+    {"code": "E741", "desc": "Ambiguous variable name 'l', 'O', or 'I'"}
+  ],
+  "class-names": [
+    {"code": "N801", "desc": "Class name should use CapWords"}
+  ],
+  "exception-names": [
+    {"code": "N818", "desc": "Exception name should be named with an Error suffix"}
+  ],
+  "function-and-variable-names": [
+    {"code": "N802", "desc": "Function name should be lowercase"},
+    {"code": "N806", "desc": "Variable in function should be lowercase"}
+  ],
+  "function-and-method-arguments": [
+    {"code": "N804", "desc": "First argument of a classmethod should be named 'cls'"},
+    {"code": "N805", "desc": "First argument of a method should be named 'self'"}
+  ],
+  "constants": [
+    {"code": "N816", "desc": "Variable in global scope should not be mixedCase"}
+  ],
+  "programming-recommendations": [
+    {"code": "E711", "desc": "Comparison to None should be 'if cond is None:'"},
+    {"code": "E712", "desc": "Comparison to True should be 'if cond is True:' or 'if cond:'"},
+    {"code": "E721", "desc": "Do not compare types, use isinstance()"},
+    {"code": "E722", "desc": "Do not use bare except"},
+    {"code": "E731", "desc": "Do not assign a lambda expression, use a def"}
+  ],
+  "variable-annotations": [
+    {"code": "E231", "desc": "Missing whitespace after ':'"},
+    {"code": "E203", "desc": "Whitespace before ':'"}
+  ]
+}
