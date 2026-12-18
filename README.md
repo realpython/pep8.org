@@ -13,7 +13,7 @@ beside it:
 | `notes/` | "In practice" notes, one RST file per section anchor |
 | `data/lint_codes.json` | pycodestyle / pep8-naming / Ruff codes per section |
 | `templates/index.html` | Page layout, CSS and JS |
-| `static/` | Copied to the output as-is (`_headers`, `_redirects` for Cloudflare Pages) |
+| `static/` | Copied to the output as-is (`_headers`, `_redirects`, `404.html` for Cloudflare Pages) |
 | `build.py` | docutils render + enhancements, writes `dist/` |
 
 ## Build

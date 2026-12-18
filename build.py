@@ -13,6 +13,7 @@ import datetime as dt
 import json
 import re
 import shutil
+import subprocess
 from pathlib import Path
 
 from bs4 import BeautifulSoup
@@ -280,8 +281,9 @@ def enhance(html: str, lint_codes: dict, notes: dict) -> tuple[str, list]:
         title = heading.get_text().strip()
         toc.append({"id": sid, "title": title, "level": level})
 
+        # The "#" is drawn by CSS, so it doesn't become part of the heading
+        # text that search engines and screen readers see.
         link = soup.new_tag("a", href=f"#{sid}", attrs={"class": "anchor", "aria-label": f"Link to {title}"})
-        link.string = "#"
         heading.append(link)
 
         codes = lint_codes.get(sid)
@@ -358,24 +360,61 @@ def load_notes() -> dict:
 SITE_URL = "https://pep8.org/"
 
 
-def structured_data(meta: dict, sync: dict) -> dict:
+# What the page's text is built from. A commit touching any of these is a
+# content change; layout and build changes are not.
+CONTENT_PATHS = ["upstream/pep-0008.rst", "notes", "data"]
+
+
+def published_date(meta: dict) -> str:
+    """PEP header "05-Jul-2001" -> "2001-07-05"."""
+    return dt.datetime.strptime(meta["Created"], "%d-%b-%Y").date().isoformat()
+
+
+def modified_date(sync: dict) -> str:
+    """Last change to the page's content: upstream PEP 8 or our notes and lint codes.
+
+    Falls back to the upstream date when git history isn't available
+    (e.g. a shallow clone that doesn't reach the last content commit).
+    """
+    dates = [sync["upstream_modified"]] if sync.get("upstream_modified") else []
+    try:
+        out = subprocess.run(
+            ["git", "log", "-1", "--format=%cs", "--", *CONTENT_PATHS],
+            cwd=ROOT, capture_output=True, text=True, timeout=10,
+        ).stdout.strip()
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", out):
+            dates.append(out)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return max(dates) if dates else dt.date.today().isoformat()
+
+
+def structured_data(meta: dict, published: str, modified: str) -> dict:
     """schema.org TechArticle describing the page, for search engines."""
     authors = [re.sub(r"\s*<[^>]*>", "", a).strip() for a in meta["Author"].split(",")]
-    data = {
+    return {
         "@context": "https://schema.org",
         "@type": "TechArticle",
         "headline": "PEP 8: Style Guide for Python Code",
+        "description": (
+            "PEP 8, the official Python style guide, with side-by-side examples "
+            "and the linter rules for each section."
+        ),
         "url": SITE_URL,
+        "mainEntityOfPage": SITE_URL,
         "image": SITE_URL + "og.png",
         "inLanguage": "en",
+        "datePublished": published,
+        "dateModified": modified,
         "author": [{"@type": "Person", "name": a} for a in authors],
-        "publisher": {"@type": "Organization", "name": "Real Python", "url": "https://realpython.com/"},
+        "publisher": {
+            "@type": "Organization",
+            "name": "Real Python",
+            "url": "https://realpython.com/",
+        },
         "isBasedOn": "https://peps.python.org/pep-0008/",
         "about": {"@type": "ComputerLanguage", "name": "Python"},
     }
-    if sync.get("upstream_modified"):
-        data["dateModified"] = sync["upstream_modified"]
-    return data
 
 
 def join_names(names: list[str]) -> str:
@@ -389,6 +428,7 @@ def main() -> None:
     lint_codes = json.loads(LINT_CODES.read_text()) if LINT_CODES.exists() else {}
     content, toc = enhance(render_rst(body), lint_codes, load_notes())
 
+    published, modified = published_date(meta), modified_date(sync)
     env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=True)
     page = env.get_template("index.html").render(
         meta=meta,
@@ -397,7 +437,9 @@ def main() -> None:
         toc=toc,
         sync=sync,
         built=dt.date.today().isoformat(),
-        ld_json=json.dumps(structured_data(meta, sync)).replace("</", "<\\/"),
+        published=published,
+        modified=modified,
+        ld_json=json.dumps(structured_data(meta, published, modified)).replace("</", "<\\/"),
         pygments_light=HtmlFormatter(style=LightStyle).get_style_defs(".light .code"),
         pygments_dark=HtmlFormatter(style=DarkStyle).get_style_defs(".dark .code"),
     )
@@ -406,7 +448,7 @@ def main() -> None:
         shutil.rmtree(DIST)
     shutil.copytree(ROOT / "static", DIST)
     (DIST / "index.html").write_text(page)
-    lastmod = sync.get("upstream_modified") or dt.date.today().isoformat()
+    lastmod = modified
     (DIST / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
